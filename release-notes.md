@@ -1,3 +1,5 @@
-## AccelSubs 1.0.39
+## AccelSubs 1.0.40
 
-Doğrulanan hazır paket ve Gemini çevirileri de oyuncunun bilgisayarında saklanır. Uygulamayı tekrar açıp aynı repliğe geldiğinde seçili modun kayıtlı Türkçesi kullanılır. Önceki OPUS-MT kayıtları korunur. 1.0.38 kuruluysa küçük güncellemeyi kullanabilirsin.
+Hızlı diyaloglarda ikinci karakter konuşmaya başladığında ilk karakterin çevirisi tamamlanabiliyor. AccelSubs dört repliğe kadar sırada tutuyor ve sıradaki Türkçe hazırlanırken önceki altyazıyı kısa süre ekranda bırakıyor. Oyunun çok gerisinde kalan satırları atlıyor.
+
+1.0.39 kuruluysa küçük güncelleme için **AccelSubs-Guncelleme-1.0.40-x64.exe** dosyasını kullanabilirsin. İlk kurulum için **AccelSubs-Kurulum-x64.exe** dosyasını indir.

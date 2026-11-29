@@ -7,7 +7,7 @@ AccelSubs (eski adıyla Replik), Windows 10 (2004 ve üzeri) ve Windows 11 x64 i
 1. Deponun **Releases** bölümünden **AccelSubs-Kurulum-x64.exe** dosyasını indirip çalıştır. PaddleOCR ve PP-OCRv5 Mobile modeli kurulum paketine dahildir. Tam kurulum gerektiğinde Microsoft Visual C++ çalışma zamanını da kurar.
 2. Oyunda İngilizce altyazıları aç. AccelSubs varsayılan olarak **Alt** bölgesini okur. Altyazı ekranın ortasındaysa **Orta**, üstündeyse **Üst** seç.
 3. Çeviri motorunu seç. Varsayılan **OPUS-MT** CPU üzerinde çalışır. Model, Python ve çeviri kütüphaneleri EXE'ye dahildir. **Gemini** için kendi anahtarını gir. **Çeviriyi başlat** düğmesine bas ve oyuna dön. **Oyuna dönünce bağlan** seçeneği öndeki Veyra veya Remote Play penceresini izler. Oyuncu tanınmazsa **Yenile** ile görüntüyü gösteren pencereyi listeden seç.
-4. Son okunan İngilizce satır, Türkçe yanıt ve görüntü okuma / çeviri süreleri kontrol penceresinde görünür. Oyunda yeni bir replik algılandığında kutuda o repliğin çevirisi gösterilir. Önceki replik için geç gelen yanıt elenir. Başka bir uygulamaya geçtiğinde otomatik mod duraklar.
+4. Son okunan İngilizce satır, Türkçe yanıt ve görüntü okuma / çeviri süreleri kontrol penceresinde görünür. Hızlı konuşmalarda dört replik sırada bekleyebilir. Sıradaki çeviri hazırlanırken önceki altyazı kısa süre ekranda kalır. Konuşmanın çok gerisinde kalan satırlar atlanır. Başka bir uygulamaya geçtiğinde otomatik mod duraklar.
 
 CouchSubs GTA 6 topluluk paketi tam kurulum ve küçük güncelleme sırasında resmî sunucudan alınır ve doğrulanır. Hazır Türkçe eşleşmeler ilk sıradadır. Pakette bulunmayan satırları varsayılan yerel OPUS-MT veya seçili Gemini çevirir. [Paket kaynağı](https://github.com/yorulmazsinan/couchsubs/tree/main/server/packs)
 
@@ -30,7 +30,7 @@ flowchart LR
 
 ### Uygulama güncellemeleri
 
-AccelSubs ve Replik 0.2.1 veya daha yeni sürümler, açılışta ve açık kaldığı sürece altı saatte bir GitHub’da güncelleme arar. Sağ üstteki **Güncelle** düğmesi indirilen dosyayı doğrular ve kurulum sihirbazını açar. AccelSubs 1.0.38 kuruluysa Releases sayfasındaki küçük **AccelSubs-Guncelleme-1.0.39-x64.exe** dosyasıyla yükseltebilirsin.
+AccelSubs ve Replik 0.2.1 veya daha yeni sürümler, açılışta ve açık kaldığı sürece altı saatte bir GitHub’da güncelleme arar. Sağ üstteki **Güncelle** düğmesi indirilen dosyayı doğrular ve kurulum sihirbazını açar. AccelSubs 1.0.39 kuruluysa Releases sayfasındaki küçük **AccelSubs-Guncelleme-1.0.40-x64.exe** dosyasıyla yükseltebilirsin.
 
 **Güncelleme önbelleğini temizle** bağlantısı, eski kurulum dosyalarını ve yarım kalan indirmeleri siler. Kurulum tamamlandığında temizlik otomatik olarak da çalışır.
 

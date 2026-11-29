@@ -4,7 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 
 namespace Replik {
-    // The capture loop owns cue state. Completed work is shown only for the still-current cue.
+    // The capture loop owns the translation queue and presents replies in dialogue order.
     sealed class Dialogue {
         const int FirstTranslationGap=700;
         const int VisibleReadingGap=500;
@@ -12,10 +12,13 @@ namespace Replik {
         const int ReturnWindow=1800;
         const int VariationWindow=850;
         const int ConfirmationWindow=650;
+        const int MaxWaiting=4;
+        const int MaxLag=2500;
         sealed class Cue {
             internal string Text;
             internal float Confidence;
             internal long Seen,LastSeen;
+            internal bool QueuedBehindSpeaker;
         }
         sealed class Job : IDisposable {
             internal Cue Cue;
@@ -27,10 +30,12 @@ namespace Replik {
         readonly List<Job> retired=new List<Job>();
         readonly Func<string,CancellationToken,Task<string>> translate;
         readonly int textDifference;
-        Cue captured,earlierCapture,visibleCue;
+        readonly Queue<Cue> waiting=new Queue<Cue>();
+        Cue captured,earlierCapture,visibleCue,scheduled;
         Job pending;
         string shown="",uncertain="";
-        long uncertainSeen,blankSince=-1,shownAt;
+        long uncertainSeen,blankSince=-1,shownAt,holdUntil;
+        bool waitForFrame;
 
         public Dialogue(Func<string,Task<string>> translate) : this((text,token)=>translate(text)) {}
         public Dialogue(Func<string,CancellationToken,Task<string>> translate,int textDifference=3) {
@@ -118,47 +123,81 @@ namespace Replik {
             shown=text;
             return shown;
         }
+        bool Expired(Cue cue,long now) {
+            return cue!=captured && now-cue.LastSeen>=MaxLag;
+        }
+        void StartNext(long now) {
+            while(pending==null && waiting.Count>0) {
+                var cue=waiting.Dequeue();
+                if(Expired(cue,now)) continue;
+                string cached;
+                var cancellation=new CancellationTokenSource();
+                pending=new Job {Cue=cue,Cancellation=cancellation,Translation=cache.TryGetValue(cue.Text,out cached)
+                    ? Task.FromResult(cached) : Translate(cue,cancellation.Token)};
+            }
+        }
         internal string Tick(long now) {
             CollectRetired();
+            waitForFrame=false;
             bool hasCaption=shown.Length>0 && visibleCue==captured;
             // Give an accepted reply a brief display window even if OCR has just missed its source.
             long grace=hasCaption?Math.Max(VisibleReadingGap,shownAt-blankSince+MinimumLateCaption):FirstTranslationGap;
             if(uncertain.Length>0 && !hasCaption) grace=0;
+            if(waiting.Count>0 || (pending!=null && pending.Cue.QueuedBehindSpeaker)) grace=Math.Max(grace,MaxLag);
+            if(blankSince>=0) grace=Math.Max(grace,holdUntil-blankSince);
             var current=blankSince>=0 && now-blankSince>=grace?null:captured;
-            // Hide immediately after a dropout, but keep work for the same cue
-            // through a short OCR gap. A different confirmed cue always supersedes it.
-            if(pending!=null && (pending.Cue!=captured || (current==null && now-blankSince>=ReturnWindow))) RetirePending();
-            if(current==null) return Show(null,"");
-            if(current==visibleCue) return null;
-
-            string cached;
-            if(cache.TryGetValue(current.Text,out cached)) {
-                shownAt=now;
-                return Show(current,cached);
+            if(current==null) {
+                waitForFrame=true;
+                if(blankSince>=0 && now-blankSince>=ReturnWindow) {
+                    RetirePending();
+                    waiting.Clear();
+                }
+                if(pending==null && waiting.Count==0) scheduled=null;
+                holdUntil=0;
+                return Show(null,"");
             }
-            if(pending==null) {
-                var cancellation=new CancellationTokenSource();
-                pending=new Job {Cue=current,Cancellation=cancellation,Translation=Translate(current,cancellation.Token)};
+            if(current!=scheduled) {
+                scheduled=current;
+                if(waiting.Count>0 || (pending==null?visibleCue:pending.Cue)!=current) {
+                    current.QueuedBehindSpeaker=pending!=null || waiting.Count>0;
+                    if(waiting.Count==MaxWaiting) waiting.Dequeue();
+                    waiting.Enqueue(current);
+                }
             }
-            if(!pending.Translation.IsCompleted) return Show(null,"");
+            if(pending!=null && Expired(pending.Cue,now)) RetirePending();
+            StartNext(now);
+            waitForFrame=now<holdUntil;
+            if(pending==null || !pending.Translation.IsCompleted || now<holdUntil) {
+                if(visibleCue!=null && Expired(visibleCue,now) && now>=holdUntil) return Show(null,"");
+                return null;
+            }
 
             string translated;
+            var ready=pending.Cue;
             using(var completed=pending) {
                 pending=null;
                 translated=completed.Translation.GetAwaiter().GetResult();
             }
-            if(translated.Length==0) return Show(current,"");
-            if(cache.Count>=512) cache.Clear();
-            cache[current.Text]=translated;
+            if(translated.Length>0) {
+                if(cache.Count>=512 && !cache.ContainsKey(ready.Text)) cache.Clear();
+                cache[ready.Text]=translated;
+            }
+            StartNext(now);
+            if(translated.Length==0) return ready==current?Show(current,""):null;
             shownAt=now;
-            return Show(current,translated);
+            // A late reply may already have a successor ready. Give it time to be read.
+            bool catchingUp=ready!=current || pending!=null || ready.QueuedBehindSpeaker;
+            holdUntil=catchingUp?now+Math.Max(750,Math.Min(1800,translated.Length*45)):0;
+            return Show(ready,translated);
         }
         internal Task NextEvent(Task frame) {
-            return pending==null || blankSince>=0 && pending.Translation.IsCompleted?frame:Task.WhenAny(frame,pending.Translation);
+            return pending==null || waitForFrame?frame:Task.WhenAny(frame,pending.Translation);
         }
         internal void Pause() {
             RetirePending();
-            captured=earlierCapture=visibleCue=null;
+            waiting.Clear();
+            captured=earlierCapture=visibleCue=scheduled=null;
+            holdUntil=0;
             shown=uncertain="";
             blankSince=-1;
         }

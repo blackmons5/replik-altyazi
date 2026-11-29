@@ -149,6 +149,10 @@ namespace Replik {
             Check(exactText.Tick(60)=="Stay in the middie of the street.","Text variation merging can be disabled");
         }
         static void Main(string[] args) {
+            if(Array.IndexOf(args,"--captions")>=0) {
+                CaptionRegressions();
+                return;
+            }
             OcrImageChanges();
             GeminiRecovery();
             if(Array.IndexOf(args,"--models")>=0) {
@@ -230,6 +234,9 @@ namespace Replik {
             Check(SubtitleText.CleanTranslation("Really?","Gerçekten????")=="Gerçekten?" && SubtitleText.CleanTranslation("Why?","Neden? Ne oldu?!")=="Neden? Ne oldu?!","Preserve questions and their meaning");
             Check(!SubtitleText.SameLine("You must turn left at gate 2 tonight.","You must turn left at gate 3 tonight.",true),"Keep changed numbers");
             Check(!SubtitleText.SameLine("We can go back that way right now.","We can't go back that way right now.",true),"Keep changed negation");
+            CaptionRegressions();
+        }
+        static void CaptionRegressions() {
             var rapid=new Dialogue(s=>Task.FromResult(s));
             rapid.Observe("Watch the front door this time!",.80f,0,true);
             Check(rapid.Tick(0)=="Watch the front door this time!","A complete GTA line with verified strokes needs only one frame");
@@ -372,23 +379,38 @@ namespace Replik {
             d.Observe("Go!",.93f,0);
             Check(d.Tick(0)=="Git!","Show a fast translation on the first confident read");
             d.Observe("Now!",.94f,110);
-            Check(d.Tick(110)=="" && jobs.ContainsKey("Now!"),"Hide the previous cue immediately when the source changes");
+            Check(d.Tick(110)==null && jobs.ContainsKey("Now!"),"Keep the previous caption during translation");
             d.Observe("Drive!",.96f,215);
-            Check(d.Tick(215)==null && tokens["Now!"].IsCancellationRequested,"Cancel the obsolete translation");
+            Check(d.Tick(215)==null && !tokens["Now!"].IsCancellationRequested && !jobs.ContainsKey("Drive!"),
+                "Queue a second speaker while the first translation runs");
             var blockedFrame=new TaskCompletionSource<int>();
             var wake=d.NextEvent(blockedFrame.Task);
-            jobs["Drive!"].SetResult("Sür!");
-            Check(wake.Wait(1000) && !blockedFrame.Task.IsCompleted,"Response wakes display before next OCR frame");
-            Check(d.Tick(230)=="Sür!","Show the current result without waiting for an old request");
             jobs["Now!"].SetResult("Hemen!");
-            Check(d.Tick(250)==null && !d.NextEvent(blockedFrame.Task).IsCompleted,"Never display a late answer from a canceled cue");
+            Check(wake.Wait(1000) && !blockedFrame.Task.IsCompleted,"Response wakes display before next OCR frame");
+            Check(d.Tick(230)=="Hemen!" && jobs.ContainsKey("Drive!"),"Present the earlier reply and start its successor");
+            jobs["Drive!"].SetResult("Sür!");
+            Check(d.Tick(250)==null && !d.NextEvent(blockedFrame.Task).IsCompleted,"A ready successor does not flash over an unread reply");
             d.Observe("",0,300);
-            Check(d.Tick(799)==null && d.Tick(800)=="","Brief gaps do not flicker, sustained absence clears the caption");
-            d.Observe("Drive!",.94f,850);
-            Check(d.Tick(850)=="Sür!" && jobs.Count==2,"Reuse a matching known translation");
+            Check(d.Tick(979)==null && d.Tick(980)=="Sür!","Finish the exchange in order after English disappears");
+            Check(d.Tick(1729)==null && d.Tick(1730)=="","Clear after the last queued reply has had a reading window");
+            d.Observe("Drive!",.94f,1750);
+            Check(d.Tick(1750)=="Sür!" && jobs.Count==2,"Reuse a matching known translation");
             d.Pause();
-            Check(d.Tick(860)==null,"Pause clears display");
+            Check(d.Tick(1760)==null,"Pause clears display");
             d.Finish();
+            QueueLimits();
+            var middle=new TaskCompletionSource<string>();
+            var repeat=new Dialogue(line=>line=="Stand over here."?Task.FromResult("Burada dur."):middle.Task);
+            repeat.Observe("Stand over here.",.99f,0);
+            Check(repeat.Tick(0)=="Burada dur.","First speaker is visible");
+            repeat.Observe("Come closer!",.99f,80);
+            repeat.Tick(80);
+            repeat.Observe("Stand over here.",.99f,180);
+            repeat.Tick(180);
+            middle.SetResult("Yaklaş!");
+            Check(repeat.Tick(200)=="Yaklaş!" && repeat.Tick(950)=="Burada dur.",
+                "Return to a repeated source after the intervening speaker's reply");
+            repeat.Finish();
             var source=new Rectangle(0,0,1920,1080);
             Check(Desktop.Bands.Length==3 && Desktop.Bands[0].Top>Desktop.Bands[1].Top && Desktop.Bands[1].Top>Desktop.Bands[2].Top,"Three ordered preset bands");
             Check(Desktop.Bands[0].Left>=.22f && Desktop.Bands[0].Top>=.79f && Desktop.Bands[0].Bottom<=.93f,"Focus the subtitle area between minimap and bottom edge");
@@ -402,6 +424,41 @@ namespace Replik {
                 Check(alpha>90 && alpha<230,"Translucent background");
             }
             Console.WriteLine("Dialogue, crop and caption regressions passed.");
+        }
+        static void QueueLimits() {
+            var first=new TaskCompletionSource<string>();
+            var starts=new List<string>();
+            var burst=new Dialogue(line=>{
+                starts.Add(line);
+                return starts.Count==1?first.Task:Task.FromResult(line);
+            });
+            string[] lines={"Start here!","Look left!","Stay back!","Open up!","Get ready!","Over there!","Take cover!"};
+            for(int i=0;i<lines.Length;i++) {
+                burst.Observe(lines[i],.99f,i*20);
+                burst.Tick(i*20);
+            }
+            first.SetResult("Başla!");
+            Check(burst.Tick(180)=="Başla!" && starts.Count==2 && starts[1]=="Open up!",
+                "Overflow drops the oldest waiting cues, preserving the in-flight reply and the newest four");
+            burst.Pause();
+            Check(burst.Tick(200)==null && starts.Count==2,"Focus loss discards pending and queued captions");
+            burst.Finish();
+
+            var slow=new TaskCompletionSource<string>();
+            CancellationToken previous=CancellationToken.None;
+            var lag=new Dialogue((line,token)=>{
+                if(line=="First line!") { previous=token; return slow.Task; }
+                return Task.FromResult(line);
+            });
+            lag.Observe("First line!",.99f,0);
+            lag.Tick(0);
+            lag.Observe("Second line!",.99f,100);
+            lag.Tick(100);
+            lag.Observe("Current line!",.99f,2700);
+            Check(lag.Tick(2700)=="Current line!" && previous.IsCancellationRequested,"Skip stale active and waiting cues");
+            slow.SetResult("Eski replik!");
+            Check(lag.Tick(2710)==null,"An expired reply cannot overwrite the current caption");
+            lag.Finish();
         }
     }
 }

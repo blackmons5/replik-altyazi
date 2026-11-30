@@ -9,7 +9,7 @@ AccelSubs (eski adıyla Replik), Windows 10 (2004 ve üzeri) ve Windows 11 x64 i
 3. Çeviri motorunu seç. Varsayılan **OPUS-MT** CPU üzerinde çalışır. Model, Python ve çeviri kütüphaneleri EXE'ye dahildir. **Gemini** için kendi anahtarını gir. **Çeviriyi başlat** düğmesine bas ve oyuna dön. **Oyuna dönünce bağlan** seçeneği öndeki Veyra veya Remote Play penceresini izler. Oyuncu tanınmazsa **Yenile** ile görüntüyü gösteren pencereyi listeden seç.
 4. Son okunan İngilizce satır, Türkçe yanıt ve görüntü okuma / çeviri süreleri kontrol penceresinde görünür. Hızlı konuşmalarda dört replik sırada bekleyebilir. Sıradaki çeviri hazırlanırken önceki altyazı kısa süre ekranda kalır. Konuşmanın çok gerisinde kalan satırlar atlanır. Başka bir uygulamaya geçtiğinde otomatik mod duraklar.
 
-CouchSubs GTA 6 topluluk paketi tam kurulum ve küçük güncelleme sırasında resmî sunucudan alınır ve doğrulanır. Hazır Türkçe eşleşmeler ilk sıradadır. Pakette bulunmayan satırları varsayılan yerel OPUS-MT veya seçili Gemini çevirir. [Paket kaynağı](https://github.com/yorulmazsinan/couchsubs/tree/main/server/packs)
+AccelSubs, GTA 6 için ikinci turda hazırlanan 152.679 repliklik Türkçe paketi kurulumla birlikte getirir. Hazır eşleşme bulunamazsa seçili motor kullanılır.
 
 API anahtarı oturum boyunca bellekte tutulur. Seçilen ekran bölgesi yerel olarak okunur. Yalnızca Gemini seçiliyken pakette bulunamayan metinler Google'a gönderilir. Gemini zamanında kullanılabilir bir sonuç vermezse Replik yerel OPUS-MT modelini dener. Tekrarlanan satırlar oturum içinde önbellekten gösterilir.
 
@@ -20,7 +20,7 @@ API anahtarı oturum boyunca bellekte tutulur. Seçilen ekran bölgesi yerel ola
 ```mermaid
 flowchart LR
     Frame["Oyun altyazı alanı"] --> OCR["PaddleOCR"]
-    OCR --> Pack{"CouchSubs paketinde eşleşme var mı?"}
+    OCR --> Pack{"AccelSubs paketinde eşleşme var mı?"}
     Pack -->|Var| Caption["Güncel repliğin Türkçe altyazısı"]
     Pack -->|Yok| MT["Yerel OPUS-MT"]
     MT --> Caption

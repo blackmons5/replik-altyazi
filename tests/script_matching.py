@@ -51,7 +51,7 @@ assert ambiguous.resolve(raw, 20) == raw
 # Compare output and source provenance through the actual embedded translation process.
 with TemporaryDirectory() as profile:
     def run(text, **options):
-        request = {"line": base64.b64encode(text.encode()).decode(), "script": True, "local": True}
+        request = {"line": base64.b64encode(text.encode()).decode(), "script": True, "pack": False, "local": True}
         request.update(options)
         result = subprocess.run([sys.executable, "-B", "-u", str(runtime / "translate.py")],
                                 input=json.dumps(request).encode() + b"\n", stdout=subprocess.PIPE,
@@ -75,7 +75,7 @@ with TemporaryDirectory() as profile:
                           env={**os.environ, "LOCALAPPDATA": profile}) as worker:
         def ask(text, generation=1):
             payload = {"line": base64.b64encode(text.encode()).decode(), "local": True,
-                       "script": True, "generation": generation}
+                       "script": True, "pack": False, "generation": generation}
             worker.stdin.write(json.dumps(payload).encode() + b"\n")
             worker.stdin.flush()
             return json.loads(worker.stdout.readline())

@@ -92,6 +92,8 @@ class ScriptIndex:
             pass
 
     def resolve(self, raw, now=None):
+        self.cue_key = None
+        self.speaker_prefix = ''
         self.matched = False
         self.next_line = None
         if self.db is None:
@@ -155,6 +157,9 @@ class ScriptIndex:
                 self.next_line = following[0]
         elif not any(r["id"] == n["id"] for r in rows for n in near):
             self.position = None
+        if len(rows) == 1 and "file" in rows[0].keys():
+            self.cue_key = rows[0]["file"] + "/" + str(rows[0]["cue"])
+            self.speaker_prefix = prefix + sep
         self.matched = True
         return prefix + sep + rows[0]["text"]
 

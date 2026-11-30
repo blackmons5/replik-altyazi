@@ -36,6 +36,7 @@ Name: "turkish"; MessagesFile: "compiler:Languages\Turkish.isl"
 
 [Files]
 #ifdef Patch
+Source: "build\app\local\accelsubs-tr.json.gz"; DestDir: "{app}\local"; Flags: ignoreversion
 Source: "build\app\local\dialogue.sqlite3"; DestDir: "{app}\local"; Flags: ignoreversion
 Source: "build\app\local\script_index.py"; DestDir: "{app}\local"; Flags: ignoreversion
 #endif
@@ -70,9 +71,6 @@ Type: files; Name: "{app}\Leptonica-license.txt"
 Name: "{group}\AccelSubs"; Filename: "{app}\Replik.exe"
 
 [Run]
-#ifndef CachePatchFrom
-Filename: "{app}\local\python.exe"; Parameters: "-B translate.py --sync-pack"; WorkingDir: "{app}\local"; StatusMsg: "CouchSubs GTA 6 paketi kontrol ediliyor…"; Flags: runhidden runasoriginaluser waituntilterminated
-#endif
 Filename: "{app}\Replik.exe"; Description: "AccelSubs uygulamasını aç"; Flags: postinstall nowait skipifsilent unchecked
 
 [Code]

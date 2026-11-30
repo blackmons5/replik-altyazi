@@ -1,5 +1,9 @@
 name: Build Windows release
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths: ['local/accelsubs-tr.json.gz', 'local/translate.py', 'local/script_index.py']
 permissions:
   contents: write
 concurrency: replik-windows-release
@@ -22,7 +26,7 @@ jobs:
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           if (!(Test-Path $iscc)) { throw 'Inno Setup 6 missing' }
           ./build.ps1 -Compiler $iscc -BuildOnly
-      - name: Verify embedded model, community pack, OCR and providers
+      - name: Verify embedded model, bundled Turkish pack, OCR and providers
         run: |
           & ./build/app/local/python.exe -B tests/script_matching.py build/app/local
           if ($LASTEXITCODE) {throw 'Subtitle matching or persisted translation failed'}
@@ -89,7 +93,7 @@ jobs:
           if ((Get-Item $ocr.FullName).LastWriteTimeUtc -ne $ocrStamp) {throw 'Existing OCR model was replaced by small patch'}
           if ((Get-Item $model.FullName).LastWriteTimeUtc -ne $stamp) {throw 'Existing OPUS-MT model was replaced by small patch'}
           if ((Get-FileHash "$dir/Replik.exe").Hash -ne (Get-FileHash build/app/Replik.exe).Hash) {throw 'Small patch did not update the app'}
-          foreach($worker in @('ocr/read.py','local/translate.py','local/script_index.py','local/dialogue.sqlite3')) {
+          foreach($worker in @('ocr/read.py','local/translate.py','local/script_index.py','local/accelsubs-tr.json.gz','local/dialogue.sqlite3')) {
             if ((Get-FileHash "$dir/$worker").Hash -ne (Get-FileHash "build/app/$worker").Hash) {throw "Rollback did not restore $worker"}
           }
           if (Test-Path "$dir/local/reference.py") {throw 'Obsolete reference module remains'}
@@ -115,6 +119,7 @@ jobs:
           & "$fresh/InstalledCaption.exe"
           if ($LASTEXITCODE) {throw 'Fresh PaddleOCR to Turkish caption failed'}
       - name: Publish verified installer
+        if: github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

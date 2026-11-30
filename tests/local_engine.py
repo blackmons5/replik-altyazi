@@ -1,7 +1,5 @@
 import importlib.util
 import base64
-import gzip
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -70,17 +68,17 @@ with subprocess.Popen([sys.executable, "-B", "-u", str(base / "translate.py")],
     assert worker.returncode == 0 and "teşekkür" in first["text"].casefold() and "kap" in second["text"].casefold(), replies
 with tempfile.TemporaryDirectory() as tmp:
     folder = Path(tmp)
-    pack = engine.GamePack(folder)
-    pack.sync()
-    meta = json.loads((folder / "current.json").read_bytes())
-    assert meta["id"] == "gta-6" and len(pack.tables[0]) > 0
-    print("Verified GTA 6 pack version", meta["version"], "catalog entries", meta["entries"])
-    second = engine.GamePack(folder)
-    def offline(*args):
-        raise AssertionError("Unexpected network use")
-    engine.fetch = offline
-    second.sync()
-    assert second.tables[0] and second.status == pack.status
+    second = engine.GamePack(base)
+    assert len(second.literal) > 120000
+    source, expected = next(iter(second.literal.items()))
+    assert second.lookup(source) == expected
+    bundled_request = request(source)
+    bundled_request = dict(json.loads(bundled_request), pack=True, local=False)
+    reply = subprocess.run([sys.executable, "-B", str(base / "translate.py")],
+                           input=json.dumps(bundled_request).encode(), stdout=subprocess.PIPE,
+                           env={**os.environ, "LOCALAPPDATA": str(folder)}, check=True)
+    assert json.loads(reply.stdout)["text"] == expected
+    second.literal = {}
     second.tables = ({engine.key("Open the door!"): "Kapıyı aç!"}, {})
     assert second.lookup("Lucia: OPEN the door.") == "Lucia: Kapıyı aç!"
     assert second.lookup("A different sentence.") is None
@@ -104,19 +102,4 @@ with tempfile.TemporaryDirectory() as tmp:
     requests.clear()
     assert second.lookup(source, live) == "Yolun ortasından git." and not requests
 
-    appdata = folder / "profile"
-    cache = appdata / "Replik" / "packs"
-    cache.mkdir(parents=True)
-    raw = json.dumps({"id": "gta-6", "format": 2, "entries": entries}).encode()
-    compressed = gzip.compress(raw)
-    sha = hashlib.sha256(compressed).hexdigest()
-    (cache / sha).write_bytes(compressed)
-    (cache / "current.json").write_text(json.dumps({"sha256": sha, "version": 8}), encoding="utf-8")
-    package_request = json.dumps({"line": base64.b64encode(source.encode()).decode(), "local": True}) + "\n"
-    with subprocess.Popen([sys.executable, "-B", "-u", str(base / "translate.py"), "--warm-model"],
-                          stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                          env={**os.environ, "LOCALAPPDATA": str(appdata)}) as worker:
-        replies, _ = worker.communicate(package_request.encode(), timeout=90)
-        reply = json.loads(replies)
-        assert worker.returncode == 0 and reply["provider"] == "GTA 6 paketi" and reply["text"] == entries[engine.key(source)], replies
-    print("Ready pack, bounded OCR corrections, ambiguity and local fallback verified.")
+    print("Bundled pack, OCR correction and fallback verified.")

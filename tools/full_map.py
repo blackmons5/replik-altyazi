@@ -4,6 +4,7 @@ import gzip
 import io
 import json
 import re
+import random
 import sys
 import subprocess
 import time
@@ -80,6 +81,31 @@ else:
         assert not answers.keys() & block.keys()
         answers.update(block)
     assert set(answers) == set(texts)
+    overrides = {
+        ("gta_007.srt", "2381"): ("DISCOBWR_STRUGGLE_1_BANTER", "I'm just charging what other buildings in the area charge!", "Ben de çevredeki diğer binalarda ne kadar kira alınıyorsa o kadar alıyorum!"),
+        ("gta_008.srt", "6432"): ("IE_FRWYC_V1_AGR_JACK_DRV", "The fuck you think you're doing? Get off me!", "Ne bok yediğini sanıyorsun? Bırak beni!"),
+    }
+    final = {}
+    def checked(row):
+        en = row["text_en"]
+        identity = (row["file"], row["cue"])
+        if identity in overrides:
+            scene, source, target = overrides[identity]
+            assert (scene, source) == (row["scene"], en)
+            return target, ""
+        tr, existing = answers[en]
+        flags = list(filter(None, existing.split("|")))
+        if en.count("?") > tr.count("?"):
+            flags.append("check_question")
+        for name in ("Jason", "Lucia", "Vice City", "Leonida"):
+            if re.search(r"\b"+name+r"\b", en, re.I) and not re.search(r"\b"+name+r"\b", tr, re.I):
+                flags.append("check_name"); break
+        if re.search(r"\bGet off me[!.?]", en, re.I) and not re.search(r"bırak|üstümden|çekil|uzak dur|dokunma", tr, re.I):
+            flags.append("check_command")
+        return tr, "|".join(flags)
+    inspected = [checked(r) for r in rows]
+    clean = [i for i, (tr, flag) in enumerate(inspected) if not flag and (rows[i]["file"], rows[i]["cue"]) not in overrides]
+    sample = set(random.Random(20261130).sample(clean, 50))
     flagged = 0
     with gzip.open(out/"gta6-tr.csv.gz","wt",encoding="utf-8-sig",newline="") as full, gzip.open(out/"review.csv.gz","wt",encoding="utf-8-sig",newline="") as review:
         fields = [*rows[0], "text_tr", "review"]
@@ -88,19 +114,20 @@ else:
         writer.writeheader()
         reviewer.writeheader()
         for i, row in enumerate(rows):
-            tr, flag = answers[row["text_en"]]
+            tr, flag = inspected[i]
+            final[row["file"],row["cue"]] = tr
             assert tr.strip()
             record = dict(row,text_tr=tr,review=flag)
             writer.writerow(record)
-            if flag:
-                flagged += 1
+            if flag or i in sample:
+                flagged += int(bool(flag))
                 def adjacent(j):
                     return rows[j]["text_en"] if 0 <= j < len(rows) and rows[j]["scene"] == row["scene"] else ""
-                reviewer.writerow(dict(record, previous_en=adjacent(i-1), next_en=adjacent(i+1)))
+                reviewer.writerow(dict(record, review=flag or "unflagged_sample", previous_en=adjacent(i-1), next_en=adjacent(i+1)))
     with gzip.open(out/"gta6-tr.csv.gz","rt",encoding="utf-8-sig",newline="") as full:
         for original, translated in zip(rows,csv.DictReader(full),strict=True):
             assert translated["text_tr"] and all(translated[k] == v for k,v in original.items())
-    (out/"report.json").write_text(json.dumps(dict(rows=len(rows),unique=len(texts),review=flagged)),encoding="utf-8")
+    (out/"report.json").write_text(json.dumps(dict(rows=len(rows),unique=len(texts),review=flagged,unflagged_sample=len(sample),cue_overrides=len(overrides))),encoding="utf-8")
 
     by_cue = {(r["file"],r["cue"]):r for r in rows}
     verified = set()
@@ -116,6 +143,6 @@ else:
                 assert identity not in verified and timing.split(" --> ")[0]==row["start"]
                 assert english.split()==row["text_en"].split()
                 verified.add(identity)
-                converted.append(number+"\n"+timing+"\n"+answers[row["text_en"]][0])
+                converted.append(number+"\n"+timing+"\n"+final[identity])
             result.writestr(filename,"\n\n".join(converted)+"\n")
     assert verified == set(by_cue)

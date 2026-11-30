@@ -1,0 +1,80 @@
+name: Translate the full GTA VI dialogue map
+on:
+  push:
+    branches: [translation/full-map-opus]
+    paths: ['.github/workflows/full-map.yml', 'tools/full_map.py']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install CPU translator
+        run: python -m pip install --only-binary=:all: 'ctranslate2==4.9.0' 'sentencepiece==0.2.1' 'numpy==2.5.4' 'PyYAML==6.0.3'
+      - name: Fetch and verify the model used by AccelSubs
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p local/model
+          cd local/model
+          curl -fsSL --retry 3 'https://huggingface.co/Unbakedcookie/live-translator-models/resolve/50473df5681764ebdef107dd78f7d21da66c28a7/opus-mt-en-tr.zip' -o opus.zip
+          echo 'acabcdc3becfbf4d740c3012d6dc4e8a1ba6ed41a62a125c37f6c228667ff9b9  opus.zip' | sha256sum -c
+          python - <<'PY'
+          from pathlib import Path
+          import zipfile
+          with zipfile.ZipFile('opus.zip') as z:
+              for name in z.namelist():
+                  base = Path(name).name
+                  if base in {'model.bin', 'config.json', 'shared_vocabulary.json', 'source_vocabulary.json', 'target_vocabulary.json', 'LICENCE.txt'}:
+                      Path(base).write_bytes(z.read(name))
+          PY
+          base=https://huggingface.co/Helsinki-NLP/opus-mt-tc-big-en-tr/resolve/e539fc16a8a1a0ea5950eb339b595bfcce990e90
+          curl -fsSL --retry 3 "$base/source.spm" -o source.spm
+          curl -fsSL --retry 3 "$base/target.spm" -o target.spm
+          echo '180d3f94ddfee5585d78b702290ded0f4f9bd40f299349c8383b32a579fefad4  source.spm' | sha256sum -c
+          echo 'cd0c475692178b6c626aadaef01bd8f98d8053946938e4e67005fc1e4811d797  target.spm' | sha256sum -c
+      - name: Translate and check one eighth
+        run: python tools/full_map.py ${{ matrix.part }}
+      - name: Save verified shard
+        run: |
+          set -eu
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add translations/part-*.json.gz
+          git diff --cached --quiet && exit 0
+          git commit -m "Save Turkish translation shard ${{ matrix.part }}"
+          for attempt in {1..10}; do
+            git pull --rebase origin translation/full-map-opus
+            if git push origin HEAD:translation/full-map-opus; then exit 0; fi
+            sleep $((attempt*2))
+          done
+          exit 1
+  assemble:
+    needs: translate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: translation/full-map-opus
+      - name: Verify and save full map and review CSV
+        run: |
+          python3 tools/full_map.py assemble
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add translations/gta6-tr.csv.gz translations/review.csv.gz translations/report.json
+          git diff --cached --quiet && exit 0
+          git commit -m 'Save verified full Turkish dialogue map and review list'
+          git push origin HEAD:translation/full-map-opus

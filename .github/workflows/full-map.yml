@@ -4,6 +4,8 @@ on:
     branches: [translation/full-map-opus]
     paths: ['.github/workflows/full-map.yml', 'tools/full_map.py']
   workflow_dispatch:
+env:
+  GIT_LFS_SKIP_SMUDGE: "1"
 permissions:
   contents: write
 jobs:
@@ -14,7 +16,7 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix:
-        part: [0, 1, 2, 3, 4, 5, 6, 7]
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -47,22 +49,12 @@ jobs:
           curl -fsSL --retry 3 "$base/target.spm" -o target.spm
           echo '180d3f94ddfee5585d78b702290ded0f4f9bd40f299349c8383b32a579fefad4  source.spm' | sha256sum -c
           echo 'cd0c475692178b6c626aadaef01bd8f98d8053946938e4e67005fc1e4811d797  target.spm' | sha256sum -c
-      - name: Translate and check one eighth
-        run: python tools/full_map.py ${{ matrix.part }}
-      - name: Save verified shard
+      - name: Translate 5,000 source rows with persistent checkpoints
         run: |
-          set -eu
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add translations/part-*.json.gz
-          git diff --cached --quiet && exit 0
-          git commit -m "Save Turkish translation shard ${{ matrix.part }}"
-          for attempt in {1..10}; do
-            git pull --rebase origin translation/full-map-opus
-            if git push origin HEAD:translation/full-map-opus; then exit 0; fi
-            sleep $((attempt*2))
-          done
-          exit 1
+          git pull --ff-only origin translation/full-map-opus
+          python tools/full_map.py ${{ matrix.part }}
   assemble:
     needs: translate
     runs-on: ubuntu-latest
@@ -75,7 +67,7 @@ jobs:
           python3 tools/full_map.py assemble
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add translations/gta6-tr.csv.gz translations/review.csv.gz translations/report.json
+          git add translations/gta6-tr.csv.gz translations/review.csv.gz translations/report.json translations/gta6-tr-srt.zip
           git diff --cached --quiet && exit 0
           git commit -m 'Save verified full Turkish dialogue map and review list'
           git push origin HEAD:translation/full-map-opus

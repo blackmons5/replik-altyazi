@@ -5,6 +5,8 @@ import io
 import json
 import re
 import sys
+import subprocess
+import time
 import zipfile
 from pathlib import Path
 
@@ -26,36 +28,57 @@ if sys.argv[1] != "assemble":
     from translate import Opus
     part = int(sys.argv[1])
     model = Opus()
-    answers = {}
-    for en in texts[part::8]:
-        tr = model.translate(en)
-        flags = []
-        pieces = sentences(en)
-        if len(pieces) > len(sentences(tr)):
-            retry = [model.translate(p) for p in pieces]
-            if all(p.strip() and not model.placeholder.search(p) for p in retry):
-                tr = " ".join(retry)
-            flags.append("sentence_alignment")
-        if en.casefold().strip() == tr.casefold().strip():
-            flags.append("unchanged")
-        if model.placeholder.search(tr) or len(en.split()) >= 6 and len(tr.split()) < len(en.split()) / 3:
-            flags.append("check_completeness")
-        if re.findall(r"\d+", en) != re.findall(r"\d+", tr):
-            flags.append("check_numbers")
-        if re.search(r"\bcharg(?:e|es|ed|ing)\b", en, re.I):
-            flags.append("check_charge_meaning")
-        if not tr.strip():
-            raise ValueError("Empty Turkish draft for " + repr(en))
-        answers[en] = [tr, "|".join(flags)]
-    with gzip.open(out / f"part-{part}.json.gz", "wt", encoding="utf-8") as f:
-        json.dump(answers, f, ensure_ascii=False)
+    first_row = {}
+    for i, row in enumerate(rows):
+        first_row.setdefault(row["text_en"], i)
+    def git(*args, check=True):
+        return subprocess.run(["git", *args], check=check)
+    for start in range(part*5000, min(len(rows),(part+1)*5000),500):
+        path = out / f"block-{start:06d}.json.gz"
+        group = [r["text_en"] for i,r in enumerate(rows[start:start+500],start) if first_row[r["text_en"]]==i]
+        if path.exists():
+            with gzip.open(path, "rt", encoding="utf8") as f:
+                assert set(json.load(f)) == set(group)
+            continue
+        answers = {}
+        for en in group:
+            tr = model.translate(en)
+            flags = []
+            pieces = sentences(en)
+            if len(pieces) > len(sentences(tr)):
+                retry = [model.translate(p) for p in pieces]
+                if all(p.strip() and not model.placeholder.search(p) for p in retry):
+                    tr = " ".join(retry)
+                flags.append("sentence_alignment")
+            if en.casefold().strip() == tr.casefold().strip():
+                flags.append("unchanged")
+            if model.placeholder.search(tr) or len(en.split()) >= 6 and len(tr.split()) < len(en.split()) / 3:
+                flags.append("check_completeness")
+            if re.findall(r"\d+", en) != re.findall(r"\d+", tr):
+                flags.append("check_numbers")
+            if re.search(r"\bcharg(?:e|es|ed|ing)\b", en, re.I):
+                flags.append("check_charge_meaning")
+            if not tr.strip():
+                raise ValueError("Empty Turkish draft for " + repr(en))
+            answers[en] = [tr, "|".join(flags)]
+        with gzip.open(path, "wt", encoding="utf8") as f:
+            json.dump(answers,f,ensure_ascii=False)
+        git("add","--",str(path))
+        git("commit","-m",f"Checkpoint source rows {start+1} to {min(start+500,len(rows))}")
+        for attempt in range(20):
+            git("pull","--rebase","origin","translation/full-map-opus")
+            if git("push","origin","HEAD:translation/full-map-opus",check=False).returncode==0:
+                break
+            time.sleep(2+attempt)
+        else:
+            raise RuntimeError("Could not upload checkpoint")
 else:
     answers = {}
-    for part in range(8):
-        with gzip.open(out / f"part-{part}.json.gz", "rt", encoding="utf-8") as f:
-            shard = json.load(f)
-        assert set(shard) == set(texts[part::8])
-        answers.update(shard)
+    for start in range(0,len(rows),500):
+        with gzip.open(out / f"block-{start:06d}.json.gz","rt",encoding="utf8") as f:
+            block=json.load(f)
+        assert not answers.keys() & block.keys()
+        answers.update(block)
     assert set(answers) == set(texts)
     flagged = 0
     with gzip.open(out/"gta6-tr.csv.gz","wt",encoding="utf-8-sig",newline="") as full, gzip.open(out/"review.csv.gz","wt",encoding="utf-8-sig",newline="") as review:
@@ -78,3 +101,21 @@ else:
         for original, translated in zip(rows,csv.DictReader(full),strict=True):
             assert translated["text_tr"] and all(translated[k] == v for k,v in original.items())
     (out/"report.json").write_text(json.dumps(dict(rows=len(rows),unique=len(texts),review=flagged)),encoding="utf-8")
+
+    by_cue = {(r["file"],r["cue"]):r for r in rows}
+    verified = set()
+    with zipfile.ZipFile("dialogue-source.zip") as src, zipfile.ZipFile(out/"gta6-tr-srt.zip","w",zipfile.ZIP_DEFLATED) as result:
+        for original in src.namelist():
+            if not original.lower().endswith(".srt"): continue
+            filename = Path(original).name
+            converted = []
+            for block in re.split(r"\n[ \t]*\n",src.read(original).decode("utf-8-sig").replace("\r","").strip()):
+                number,timing,english=block.split("\n",2)
+                identity=(filename,number)
+                row=by_cue[identity]
+                assert identity not in verified and timing.split(" --> ")[0]==row["start"]
+                assert english.split()==row["text_en"].split()
+                verified.add(identity)
+                converted.append(number+"\n"+timing+"\n"+answers[row["text_en"]][0])
+            result.writestr(filename,"\n\n".join(converted)+"\n")
+    assert verified == set(by_cue)

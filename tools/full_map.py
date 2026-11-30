@@ -21,8 +21,7 @@ texts = sorted({row["text_en"] for row in rows})
 assert len(rows) == 152679 and len(texts) == 125596
 assert len({(r["file"], r["cue"]) for r in rows}) == len(rows)
 
-def sentences(s):
-    return [p for p in re.split(r"(?<=[.!?])\s+(?=[A-Z])", s.strip()) if p]
+from dialogue_review import DialogueReview, sentences
 
 if sys.argv[1] != "assemble":
     sys.path.insert(0, str(Path("local").resolve()))
@@ -57,8 +56,6 @@ if sys.argv[1] != "assemble":
                 flags.append("check_completeness")
             if re.findall(r"\d+", en) != re.findall(r"\d+", tr):
                 flags.append("check_numbers")
-            if re.search(r"\bcharg(?:e|es|ed|ing)\b", en, re.I):
-                flags.append("check_charge_meaning")
             if not tr.strip():
                 raise ValueError("Empty Turkish draft for " + repr(en))
             answers[en] = [tr, "|".join(flags)]
@@ -81,30 +78,10 @@ else:
         assert not answers.keys() & block.keys()
         answers.update(block)
     assert set(answers) == set(texts)
-    overrides = {
-        ("gta_007.srt", "2381"): ("DISCOBWR_STRUGGLE_1_BANTER", "I'm just charging what other buildings in the area charge!", "Ben de çevredeki diğer binalarda ne kadar kira alınıyorsa o kadar alıyorum!"),
-        ("gta_008.srt", "6432"): ("IE_FRWYC_V1_AGR_JACK_DRV", "The fuck you think you're doing? Get off me!", "Ne bok yediğini sanıyorsun? Bırak beni!"),
-    }
+    review_engine = DialogueReview(rows, answers)
     final = {}
-    def checked(row):
-        en = row["text_en"]
-        identity = (row["file"], row["cue"])
-        if identity in overrides:
-            scene, source, target = overrides[identity]
-            assert (scene, source) == (row["scene"], en)
-            return target, ""
-        tr, existing = answers[en]
-        flags = list(filter(None, existing.split("|")))
-        if en.count("?") > tr.count("?"):
-            flags.append("check_question")
-        for name in ("Jason", "Lucia", "Vice City", "Leonida"):
-            if re.search(r"\b"+name+r"\b", en, re.I) and not re.search(r"\b"+name+r"\b", tr, re.I):
-                flags.append("check_name"); break
-        if re.search(r"\bGet off me[!.?]", en, re.I) and not re.search(r"bırak|üstümden|çekil|uzak dur|dokunma", tr, re.I):
-            flags.append("check_command")
-        return tr, "|".join(flags)
-    inspected = [checked(r) for r in rows]
-    clean = [i for i, (tr, flag) in enumerate(inspected) if not flag and (rows[i]["file"], rows[i]["cue"]) not in overrides]
+    inspected = [review_engine.check(i) for i in range(len(rows))]
+    clean = [i for i, (_, flag) in enumerate(inspected) if not flag]
     sample = set(random.Random(20261130).sample(clean, 50))
     flagged = 0
     with gzip.open(out/"gta6-tr.csv.gz","wt",encoding="utf-8-sig",newline="") as full, gzip.open(out/"review.csv.gz","wt",encoding="utf-8-sig",newline="") as review:
@@ -121,13 +98,11 @@ else:
             writer.writerow(record)
             if flag or i in sample:
                 flagged += int(bool(flag))
-                def adjacent(j):
-                    return rows[j]["text_en"] if 0 <= j < len(rows) and rows[j]["scene"] == row["scene"] else ""
-                reviewer.writerow(dict(record, review=flag or "unflagged_sample", previous_en=adjacent(i-1), next_en=adjacent(i+1)))
+                reviewer.writerow(dict(record, review=flag or "unflagged_sample", previous_en=review_engine.neighbor(i, -1), next_en=review_engine.neighbor(i, 1)))
     with gzip.open(out/"gta6-tr.csv.gz","rt",encoding="utf-8-sig",newline="") as full:
         for original, translated in zip(rows,csv.DictReader(full),strict=True):
             assert translated["text_tr"] and all(translated[k] == v for k,v in original.items())
-    (out/"report.json").write_text(json.dumps(dict(rows=len(rows),unique=len(texts),review=flagged,unflagged_sample=len(sample),cue_overrides=len(overrides))),encoding="utf-8")
+    (out/"report.json").write_text(json.dumps(dict(rows=len(rows),unique=len(texts),review=flagged,unflagged_sample=len(sample),context_candidates=sum("context_candidate_applied" in f for _, f in inspected), reconstructed=sum("rebuilt_from_aligned_dialogue" in f for _, f in inspected))),encoding="utf-8")
 
     by_cue = {(r["file"],r["cue"]):r for r in rows}
     verified = set()

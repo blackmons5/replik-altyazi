@@ -1,0 +1,42 @@
+name: Exercise the published installer across rendered scenes
+on:
+  workflow_dispatch:
+  push:
+    branches: [translation/full-map-opus]
+    paths: ['tools/rendered_scenes.py', '.github/workflows/rendered-scenes.yml']
+permissions:
+  contents: write
+jobs:
+  scenes:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Load the official 1.0.41 build
+        shell: pwsh
+        run: |
+          $api='https://api.github.com/repos/blackmons5/replik-altyazi/releases/tags/v1.0.41'
+          $release=Invoke-RestMethod $api
+          $asset=$release.assets | Where-Object name -eq 'AccelSubs-Kurulum-x64.exe'
+          curl.exe -fsSL --retry 3 $asset.browser_download_url -o "$env:RUNNER_TEMP/setup.exe"
+          if ($LASTEXITCODE -or "sha256:$((Get-FileHash "$env:RUNNER_TEMP/setup.exe").Hash.ToLowerInvariant())" -ne $asset.digest) {throw 'Installer hash mismatch'}
+          $target="$env:RUNNER_TEMP/AccelSubs"
+          $p=Start-Process "$env:RUNNER_TEMP/setup.exe" -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=`"$target`"") -WindowStyle Hidden -Wait -PassThru
+          if ($p.ExitCode) { throw "Installer failed: $($p.ExitCode)" }
+      - name: OCR and translate short, medium and long subtitles from every file
+        run: |
+          python -m pip install Pillow==11.3.0
+          python tools/rendered_scenes.py "$env:RUNNER_TEMP/AccelSubs"
+
+      - name: Save per-scene test measurements
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add translations/third-pass/rendered-scenes.json
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 0) { exit 0 }
+          git commit -m 'Record released installer OCR results across all subtitle files'
+          git push origin HEAD:translation/full-map-opus

@@ -1,5 +1,7 @@
-## AccelSubs 1.0.40
+## AccelSubs 1.0.41
 
-Hızlı diyaloglarda ikinci karakter konuşmaya başladığında ilk karakterin çevirisi tamamlanabiliyor. AccelSubs dört repliğe kadar sırada tutuyor ve sıradaki Türkçe hazırlanırken önceki altyazıyı kısa süre ekranda bırakıyor. Oyunun çok gerisinde kalan satırları atlıyor.
+GTA 6’nın 152.679 repliklik Türkçe paketi kurulumla gelir ve çevrimdışı çalışır. Oyun repliği tanındığında AccelSubs paketteki Türkçeyi kullanır. Eşleşmeyen satırları seçtiğin çeviri motoru çevirir.
 
-1.0.39 kuruluysa küçük güncelleme için **AccelSubs-Guncelleme-1.0.40-x64.exe** dosyasını kullanabilirsin. İlk kurulum için **AccelSubs-Kurulum-x64.exe** dosyasını indir.
+Bu sürümde ikinci turdan kalan 41.239 replik yeniden incelendi. 504 repliğin Türkçesi değişti. 12 altyazı dosyasından sahne örnekleriyle deyimler, karakter adları ve kısa komutlar düzeltildi. Makine çevirisinde hâlâ anlam hataları olabilir.
+
+1.0.40 kuruluysa **AccelSubs-Guncelleme-1.0.41-x64.exe** dosyasını kullanabilirsin. İlk kurulum için **AccelSubs-Kurulum-x64.exe** dosyasını indir.

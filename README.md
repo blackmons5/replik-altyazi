@@ -9,7 +9,7 @@ AccelSubs (eski adıyla Replik), Windows 10 (2004 ve üzeri) ve Windows 11 x64 i
 3. Çeviri motorunu seç. Varsayılan **OPUS-MT** CPU üzerinde çalışır. Model, Python ve çeviri kütüphaneleri EXE'ye dahildir. **Gemini** için kendi anahtarını gir. **Çeviriyi başlat** düğmesine bas ve oyuna dön. **Oyuna dönünce bağlan** seçeneği öndeki Veyra veya Remote Play penceresini izler. Oyuncu tanınmazsa **Yenile** ile görüntüyü gösteren pencereyi listeden seç.
 4. Son okunan İngilizce satır, Türkçe yanıt ve görüntü okuma / çeviri süreleri kontrol penceresinde görünür. Hızlı konuşmalarda dört replik sırada bekleyebilir. Sıradaki çeviri hazırlanırken önceki altyazı kısa süre ekranda kalır. Konuşmanın çok gerisinde kalan satırlar atlanır. Başka bir uygulamaya geçtiğinde otomatik mod duraklar.
 
-AccelSubs, GTA 6 için ikinci turda hazırlanan 152.679 repliklik Türkçe paketi kurulumla birlikte getirir. Hazır eşleşme bulunamazsa seçili motor kullanılır.
+AccelSubs, GTA 6 için gözden geçirilmiş 152.679 repliklik Türkçe paketi kurulumla birlikte getirir. Hazır eşleşme bulunamazsa seçili motor kullanılır.
 
 API anahtarı oturum boyunca bellekte tutulur. Seçilen ekran bölgesi yerel olarak okunur. Yalnızca Gemini seçiliyken pakette bulunamayan metinler Google'a gönderilir. Gemini zamanında kullanılabilir bir sonuç vermezse Replik yerel OPUS-MT modelini dener. Tekrarlanan satırlar oturum içinde önbellekten gösterilir.
 
@@ -30,7 +30,7 @@ flowchart LR
 
 ### Uygulama güncellemeleri
 
-AccelSubs ve Replik 0.2.1 veya daha yeni sürümler, açılışta ve açık kaldığı sürece altı saatte bir GitHub’da güncelleme arar. Sağ üstteki **Güncelle** düğmesi indirilen dosyayı doğrular ve kurulum sihirbazını açar. AccelSubs 1.0.39 kuruluysa Releases sayfasındaki küçük **AccelSubs-Guncelleme-1.0.40-x64.exe** dosyasıyla yükseltebilirsin.
+AccelSubs ve Replik 0.2.1 veya daha yeni sürümler, açılışta ve açık kaldığı sürece altı saatte bir GitHub’da güncelleme arar. Sağ üstteki **Güncelle** düğmesi indirilen dosyayı doğrular ve kurulum sihirbazını açar. AccelSubs 1.0.40 kuruluysa Releases sayfasındaki küçük **AccelSubs-Guncelleme-1.0.41-x64.exe** dosyasıyla yükseltebilirsin.
 
 **Güncelleme önbelleğini temizle** bağlantısı, eski kurulum dosyalarını ve yarım kalan indirmeleri siler. Kurulum tamamlandığında temizlik otomatik olarak da çalışır.
 

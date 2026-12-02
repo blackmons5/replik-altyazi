@@ -117,7 +117,7 @@ namespace Replik {
                 var fallback=new GeminiFallback((text,ct)=>Gemini.Translate(key,model,text,ct),
                     async (text,ct)=>(await worker.Read(text,true,ct,false).ConfigureAwait(false)).text);
                 int generation=0;
-                string cacheScope="accelsubs-tr2-"+(local?"local-r1":"gemini-"+model);
+                string cacheScope="accelsubs-tr3-"+(local?"local-r1":"gemini-"+model);
                 var dialogue=new Dialogue(async (text,cueToken)=>{
                     reading(text);
                     DiagnosticsLog.Local.Write("ocr.accepted");

@@ -1,0 +1,299 @@
+{
+  "summary": {
+    "ocr_exact": 36,
+    "pack_hit": 35,
+    "target_exact": 35,
+    "files": 12,
+    "samples": 36
+  },
+  "details": [
+    {
+      "file": "gta_001.srt",
+      "cue": "13803",
+      "scene": "ANT_SEARCH_IG15_COUPLE_J",
+      "ocr_exact": true,
+      "pack_hit": true,
+      "target_exact": true
+    },
+    {
+      "file": "gta_001.srt",
+      "cue": "2578",
+      "scene": "AG_PAG_BLOCKED_PATH",
+      "ocr_exact": true,
+      "pack_hit": true,
+      "target_exact": true
+    },
+    {
+      "file": "gta_001.srt",
+      "cue": "9933",
+      "scene": "AIR_SCOPE_KARIM_REM_3",
+      "ocr_exact": true,
+      "pack_hit": true,
+      "target_exact": true
+    },
+    {
+      "file": "gta_002.srt",
+      "cue": "6153",
+      "scene": "BAN_SAFE_COMMENT_TRAFFIC",
+      "ocr_exact": true,
+      "pack_hit": true,
+      "target_exact": true
+    },
+    {
+      "file": "gta_002.srt",
+      "cue": "14973",
+      "scene": "BIL_PREG_OUTRO_REFUSE_HELP",
+      "ocr_exact": true,
+      "pack_hit": true,
+      "target_exact": true
+    },
+    {
+      "file": "gta_002.srt",
+      "cue": "14808",
+      "scene": "BIL_PREG_IG1_GREETCOUPLE22",
+      "ocr_exact": true,
+      "pack_hit": true,
+      "target_exact": true
+    },
+    {
+      "file": "gta_003.srt",
+      "cue": "10808",
+      "scene": "CLB_HELI_SH_PLYR_IDLE_BL",
+      "ocr_exact": true,
+      "pack_hit": true,
+      "target_exact": true
+    },
+    {
+      "file": "gta_003.srt",
+      "cue": "13252",
+      "scene": "CLB_PROMO_BEACHWEAR",
+      "ocr_exact": true,
+      "pack_hit": true,
+      "target_exact": true
+    },
+    {
+      "file": "gta_003.srt",
+      "cue": "1657",
+      "scene": "CI_UP_BAREIN_WET_MARV_S",
+      "ocr_exact": true,
+      "pack_hit": true,
+      "target_exact": true
+    },
+    {
+      "file": "gta_004.srt",
+      "cue": "8468",
+      "scene": "COLLEHUNTINTR_NOT_FOCUS",
+      "ocr_exact": true,
+      "pack_hit": true,
+      "target_exact": true
+    },
+    {
+      "file": "gta_004.srt",
+      "cue": "8997",
+      "scene": "COLLEMEDM_FN_DIS_1A_J",
+      "ocr_exact": true,
+      "pack_hit": true,
+      "target_exact": true
+    },
+    {
+      "file": "gta_004.srt",
+      "cue": "8717",
+      "scene": "COLLEMED3_3_DIS_1_J",
+      "ocr_exact": true,
+      "pack_hit": true,
+      "target_exact": true
+    },
+    {
+      "file": "gta_005.srt",
+      "cue": "5015",
+      "scene": "CON_HUNT_HUNTING_OUTFIT",
+      "ocr_exact": true,
+      "pack_hit": false,
+      "target_exact": false
+    },
+    {
+      "file": "gta_005.srt",
+      "cue": "9288",
+      "scene": "CSC_DRT_FINAL_INT",
+      "ocr_exact": true,
+      "pack_hit": true,
+      "target_exact": true
+    },
+    {
+      "file": "gta_005.srt",
+      "cue": "12832",
+      "scene": "CSC_ECO_WHINT_YES_RSE",
+      "ocr_exact": true,
+      "pack_hit": true,
+      "target_exact": true
+    },
+    {
+      "file": "gta_006.srt",
+      "cue": "10513",
+      "scene": "CSS_MMGMP_MCS1",
+      "ocr_exact": true,
+      "pack_hit": true,
+      "target_exact": true
+    },
+    {
+      "file": "gta_006.srt",
+      "cue": "6766",
+      "scene": "CSC_TRH_CHART_LI_INT1",
+      "ocr_exact": true,
+      "pack_hit": true,
+      "target_exact": true
+    },
+    {
+      "file": "gta_006.srt",
+      "cue": "6802",
+      "scene": "CSC_TRH_CHART_MCS1_RS1",
+      "ocr_exact": true,
+      "pack_hit": true,
+      "target_exact": true
+    },
+    {
+      "file": "gta_007.srt",
+      "cue": "11372",
+      "scene": "IE_BRJMP_ASK_JUMP_BUD",
+      "ocr_exact": true,
+      "pack_hit": true,
+      "target_exact": true
+    },
+    {
+      "file": "gta_007.srt",
+      "cue": "6523",
+      "scene": "HO_PAR_FRINT_WNT_ATM_D",
+      "ocr_exact": true,
+      "pack_hit": true,
+      "target_exact": true
+    },
+    {
+      "file": "gta_007.srt",
+      "cue": "1065",
+      "scene": "CTI_SHOW_CTR_ARR_BL",
+      "ocr_exact": true,
+      "pack_hit": true,
+      "target_exact": true
+    },
+    {
+      "file": "gta_008.srt",
+      "cue": "12477",
+      "scene": "IE_NDP_WINDOW_DEAD",
+      "ocr_exact": true,
+      "pack_hit": true,
+      "target_exact": true
+    },
+    {
+      "file": "gta_008.srt",
+      "cue": "4697",
+      "scene": "IE_DUMP_ASK_ADVICE_AG_2_J",
+      "ocr_exact": true,
+      "pack_hit": true,
+      "target_exact": true
+    },
+    {
+      "file": "gta_008.srt",
+      "cue": "3408",
+      "scene": "IE_DLSUP_VEH_FIGHT2",
+      "ocr_exact": true,
+      "pack_hit": true,
+      "target_exact": true
+    },
+    {
+      "file": "gta_009.srt",
+      "cue": "8804",
+      "scene": "IE_VINFL_ILO_LEAVE_POSRE",
+      "ocr_exact": true,
+      "pack_hit": true,
+      "target_exact": true
+    },
+    {
+      "file": "gta_009.srt",
+      "cue": "2624",
+      "scene": "IE_QQINT_V2_Q2_TAUNT_L",
+      "ocr_exact": true,
+      "pack_hit": true,
+      "target_exact": true
+    },
+    {
+      "file": "gta_009.srt",
+      "cue": "7081",
+      "scene": "IE_TARGF_INT1_RESP3",
+      "ocr_exact": true,
+      "pack_hit": true,
+      "target_exact": true
+    },
+    {
+      "file": "gta_010.srt",
+      "cue": "7427",
+      "scene": "MNY_HOTEL_WALK03_REPRND_BL",
+      "ocr_exact": true,
+      "pack_hit": true,
+      "target_exact": true
+    },
+    {
+      "file": "gta_010.srt",
+      "cue": "9872",
+      "scene": "MTL_CONT_EXT2",
+      "ocr_exact": true,
+      "pack_hit": true,
+      "target_exact": true
+    },
+    {
+      "file": "gta_010.srt",
+      "cue": "12083",
+      "scene": "MTL_MUD_MENTION_JOB",
+      "ocr_exact": true,
+      "pack_hit": true,
+      "target_exact": true
+    },
+    {
+      "file": "gta_011.srt",
+      "cue": "800",
+      "scene": "PUZZBWPB_RECORDING2",
+      "ocr_exact": true,
+      "pack_hit": true,
+      "target_exact": true
+    },
+    {
+      "file": "gta_011.srt",
+      "cue": "5887",
+      "scene": "SECREDIMLS_ILO_1_RESPONSE",
+      "ocr_exact": true,
+      "pack_hit": true,
+      "target_exact": true
+    },
+    {
+      "file": "gta_011.srt",
+      "cue": "12569",
+      "scene": "VRC_PGR_FLOYD_AMB_CONV_2",
+      "ocr_exact": true,
+      "pack_hit": true,
+      "target_exact": true
+    },
+    {
+      "file": "gta_012.srt",
+      "cue": "724",
+      "scene": "VR_PFR_OVERTAKE_SV_L_J",
+      "ocr_exact": true,
+      "pack_hit": true,
+      "target_exact": true
+    },
+    {
+      "file": "gta_012.srt",
+      "cue": "1041",
+      "scene": "VR_TMC_MX_FLAV",
+      "ocr_exact": true,
+      "pack_hit": true,
+      "target_exact": true
+    },
+    {
+      "file": "gta_012.srt",
+      "cue": "915",
+      "scene": "VR_TMC_DJ_INTRO_BANTER4",
+      "ocr_exact": true,
+      "pack_hit": true,
+      "target_exact": true
+    }
+  ]
+}

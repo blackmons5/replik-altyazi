@@ -73,6 +73,7 @@ jobs:
           pattern: retry-*
           merge-multiple: true
       - run: python3 tools/third_review.py assemble
+      - run: python3 tools/finalize_third.py
       - name: Save third pass
         run: |
           git config user.name 'github-actions[bot]'

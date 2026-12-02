@@ -1,0 +1,54 @@
+Thanks.|Sağ ol.
+Thank you.|Teşekkür ederim.
+Thank you!|Teşekkür ederim!
+Thanks, man.|Sağ ol, dostum.
+Thanks...|Sağ ol...
+No!|Hayır!
+No.|Hayır.
+No...|Hayır...
+Hi.|Merhaba.
+You okay?|İyi misin?
+You good?|İyi misin?
+You alright?|İyi misin?
+Seriously?|Gerçekten mi?
+For real?|Gerçekten mi?
+Stop!|Dur!
+Shut up.|Sus.
+Shut up!|Sus!
+Sorry.|Özür dilerim.
+Help!|İmdat!
+Not yet.|Henüz değil.
+Nothing.|Hiçbir şey.
+Excuse me?|Pardon?
+Hi. Can you send me a car, please?|Merhaba. Bana bir araba gönderebilir misiniz lütfen?
+Go, go, go!|Hadi, hadi, hadi!
+Fuck off!|Siktir git!
+Fuck you!|Siktir git!
+Fuck you.|Siktir git.
+Jason!|Jason!
+Jason.|Jason.
+Lucia!|Lucia!
+Lucia.|Lucia.
+Let's go.|Haydi gidelim.
+Let's go!|Haydi gidelim!
+Oh my God.|Aman Tanrım.
+Oh my God!|Aman Tanrım!
+Oh my God...|Aman Tanrım...
+What's going on?|Ne oluyor?
+You done?|Bitirdin mi?
+Really?|Sahi mi?
+Of course.|Tabii.
+Yeah.|Evet.
+Yeah!|Evet!
+Okay.|Peki.
+Okay...|Peki...
+Okay!|Peki!
+A'ight.|Tamam.
+'Kay.|Tamam.
+C'mon!|Hadi!
+Come on!|Hadi!
+Come on.|Hadi.
+Come on...|Hadi...
+Nope.|Yok.
+Mm-hmm.|Hı hı.
+No problem.|Önemli değil.
